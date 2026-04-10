@@ -22,11 +22,46 @@ function MForm({ addMovie }) {
     setDescription("");
   };
 
+  const addRandomMovies = async () => {
+    try {
+      const response = await fetch(
+        "https://api.themoviedb.org/3/discover/movie?sort_by=popularity.desc&api_key=9813ce01a72ca1bd2ae25f091898b1c7"
+      );
+      const data = await response.json();
+      const shuffled = data.results.sort(() => 0.5 - Math.random());
+      const selected = shuffled.slice(0, 10);
+
+      selected.forEach((movie) => {
+        const movieData = {
+          name: movie.title,
+          genre: "Action",
+          duration:120,
+          imageUrl: `https://image.tmdb.org/t/p/w500${movie.poster_path}`,
+          rating: movie.vote_average,
+          description: movie.overview,
+        };
+        addMovie(movieData);
+      });
+    } catch (error) {
+      console.error(error);
+      alert("Failed to fetch random movies. API Error!");
+    }
+  };
+
 
   return (
     <div className="flex justify-center items-center bg-black p-4">
       <div className="bg-black/80 p-10 rounded-md w-full max-w-[50vw] border border-gray-800 shadow-2xl">
-        <h2 className="text-white text-3xl font-bold mb-8">Add New Movie</h2>
+        <div className="flex justify-between items-center mb-8">
+          <h2 className="text-white text-3xl font-bold">Add New Movie</h2>
+          <button
+            onClick={addRandomMovies}
+            type="button"
+            className="text-xs bg-transparent border border-gray-600 text-gray-400 px-3 py-2 rounded hover:bg-gray-800 transition"
+          >
+            Add Random Movie
+          </button>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <input
